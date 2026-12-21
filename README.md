@@ -2,6 +2,15 @@
 
 Service de messagerie asynchrone basé sur **Spring Boot**, **Jakarta Messaging (JMS)** et **Apache ActiveMQ**, implémentant les architectures **Point-to-Point (Queue)** et **Publish/Subscribe (Topic)** avec sérialisation JSON et gestion de **Dead Letter Queue (DLQ)**.
 
+## Observer la distribution
+
+| Requête | Destination | Observation attendue |
+| --- | --- | --- |
+| `POST /api/commandes` | File `jms.command` | Une commande est prise en charge par un consommateur de la file. |
+| `POST /api/notifications` | Sujet `notifications.topic` | Les deux abonnés actifs reçoivent chacun la notification. |
+
+Démarrez le broker puis le service avant de publier. Utilisez les exemples PowerShell en fin de page et comparez les journaux de `CommandeConsumer`. Le port HTTP par défaut est 8081. Si le service Kafka utilise déjà ce port, définissez `SERVER_PORT=8082` et adaptez les requêtes.
+
 ## Architecture & Fonctionnalités
 
 * **Point-to-Point (`Queue` — `jms.command`)** : traitement asynchrone des commandes par un consommateur unique, avec montée en charge horizontale et concurrence configurable (`spring.jms.listener.max-concurrency=5`).
